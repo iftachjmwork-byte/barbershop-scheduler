@@ -1,0 +1,39 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Barber {
+  id           String        @id @default(cuid())
+  name         String
+  email        String
+  calendarId   String
+  appointments Appointment[]
+}
+
+model Service {
+  id           String        @id @default(cuid())
+  name         String
+  price        Decimal
+  durationMin  Int
+  appointments Appointment[]
+}
+
+model Appointment {
+  id            String   @id @default(cuid())
+  createdAt     DateTime @default(now())
+  startDateTime DateTime
+  endDateTime   DateTime
+  customerName  String
+  customerEmail String
+  customerPhone String?
+  barberId      String
+  serviceId     String
+  gCalEventId   String?
+  service       Service  @relation(fields: [serviceId], references: [id])
+  barber        Barber   @relation(fields: [barberId], references: [id])
+}
